@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRISPOT V2 Prototype</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #e0e5ec; padding: 20px;}
+
+  .app-shell { display: flex; gap: 32px; padding: 1.5rem 0; justify-content: center; flex-wrap: wrap; }
+  .phone { width: 320px; background: #1a1a2e; border-radius: 36px; padding: 12px; flex-shrink: 0; box-shadow: 0 10px 30px rgba(0,0,0,0.2), inset 0 0 0 1px rgba(255,255,255,0.08); }
+  .phone-screen { background: #f5f5f5; border-radius: 26px; overflow: hidden; min-height: 600px; display: flex; flex-direction: column; position: relative; }
+
+  .status-bar { background: #003f8a; color: white; font-size: 10px; padding: 6px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .app-header { background: #003f8a; color: white; padding: 10px 16px 14px; }
+  .app-header .app-name { font-size: 11px; opacity: 0.7; letter-spacing: 1px; text-transform: uppercase; }
+  .app-header .screen-title { font-size: 14px; font-weight: 500; margin-top: 2px; }
+
+  .nav-tabs { display: flex; background: white; border-bottom: 0.5px solid #e0e0e0; }
+  .nav-tab { flex: 1; text-align: center; padding: 8px 4px; font-size: 10px; color: #888; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+  .nav-tab.active { color: #003f8a; border-bottom-color: #003f8a; font-weight: 500; }
+
+  .screen-content { flex: 1; overflow-y: auto; background: #f5f5f5; padding-bottom: 20px;}
+
+  .section-label { font-size: 10px; font-weight: 500; color: #888; letter-spacing: 0.8px; text-transform: uppercase; padding: 12px 14px 6px; }
+
+  .card { background: white; margin: 0 10px 8px; border-radius: 12px; overflow: hidden; border: 0.5px solid #e8e8e8; }
+  .card-header { padding: 12px 14px 8px; display: flex; align-items: center; gap: 10px; border-bottom: 0.5px solid #f0f0f0; }
+  .card-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .card-icon.blue { background: #e8f0fe; color: #1a56db; }
+  .card-icon.amber { background: #fef7e0; color: #92400e; }
+  
+  .card-title { font-size: 12px; font-weight: 500; color: #1a1a2e; }
+  .card-sub { font-size: 10px; color: #888; margin-top: 1px; }
+
+  .range-field { padding: 10px 14px; }
+  .range-label { font-size: 10px; color: #666; margin-bottom: 6px; display: block;}
+  .range-row { display: flex; gap: 8px; align-items: center; }
+  
+  select.range-input, input.range-input { width: 100%; background: #f8f8f8; border: 0.5px solid #003f8a; border-radius: 6px; padding: 7px 10px; font-size: 11px; color: #1a1a2e; font-weight: 500; outline: none; font-family: inherit; }
+  select.range-input:disabled { background: #e0e0e0; border-color: #ccc; color: #888; cursor: not-allowed; }
+  .range-input-display { flex: 1; background: #f0f0f0; border: 0.5px solid #e0e0e0; border-radius: 6px; padding: 7px 10px; font-size: 11px; color: #555; text-align: center; }
+  .range-sep { font-size: 10px; color: #aaa; }
+  
+  .pair-row { display: flex; gap: 10px; padding: 0 14px 10px; }
+  .pair-col { flex: 1; }
+
+  .quality-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 10px 14px 14px; }
+  .quality-chip { border-radius: 8px; padding: 8px 6px; text-align: center; cursor: pointer; border: 1.5px solid #e8e8e8; background: #f8fbff; transition: all 0.2s;}
+  .quality-chip.selected { border-color: #003f8a; background: #e8f0fe; }
+  .quality-chip .qc-label { font-size: 10px; font-weight: 500; color: #1a1a2e; }
+  .quality-chip.selected .qc-label { color: #003f8a; }
+  .quality-chip .qc-range { font-size: 9px; color: #666; margin-top: 2px; }
+  .quality-chip.selected .qc-range { color: #1a56db; }
+
+  .tolerance-bar { padding: 10px 14px; }
+  .bar-track { height: 6px; background: #e8e8e8; border-radius: 100px; position: relative; margin-top: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 100px; position: absolute; left: 0; top: 0; width: 75%; background: linear-gradient(to right,#e6f4ea,#fef7e0,#fdecea); }
+  .bar-marker { position: absolute; top: -2px; width: 10px; height: 10px; background: #1a1a2e; border-radius: 50%; transform: translateX(-50%); border: 1.5px solid white; transition: left 0.4s ease; z-index: 2;}
+  .bar-labels { display: flex; justify-content: space-between; font-size: 9px; color: #aaa; margin-top: 4px; }
+
+  .alert-box { margin: 10px 14px 8px; border-radius: 10px; padding: 10px 12px; display: flex; align-items: flex-start; gap: 8px; display: none; }
+  .alert-box.danger { display: flex; background: #fdecea; border: 0.5px solid #f5c6c6; }
+  .alert-box.warning { display: flex; background: #fef7e0; border: 0.5px solid #fcd34d; }
+  .alert-box.success { display: flex; background: #e6f4ea; border: 0.5px solid #a7d7b0; }
+
+  .alert-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .alert-title { font-size: 11px; font-weight: 500; }
+  .alert-msg { font-size: 10px; color: #555; margin-top: 2px; line-height: 1.4; }
+
+  .cta-btn { margin: 10px 14px; background: #003f8a; color: white; border: none; border-radius: 10px; padding: 11px; width: calc(100% - 28px); font-size: 12px; font-weight: 500; cursor: pointer; text-align: center; font-family: inherit; transition: 0.2s; }
+  .cta-btn:active { opacity: 0.8; transform: scale(0.98); }
+  .cta-btn.secondary { background: white; color: #b91c1c; border: 1px solid #b91c1c; margin-top: 0; display: none; }
+  .cta-btn.secondary:hover { background: #fdecea; }
+  .cta-btn.pdwk-submitted { background: #15803d; color: white; border: none; pointer-events: none;}
+  
+  .cta-btn.primary-success { background: #15803d; margin-top: 0; display: none; }
+  .cta-btn.primary-success:hover { background: #166534; }
+
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="phone">
+    <div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><span>▲ ▼ ⚡ 87%</span></div>
+      <div class="app-header">
+        <div class="app-name">BRISPOT V2</div>
+        <div class="screen-title">Smart Appraisal</div>
+      </div>
+      <div class="nav-tabs">
+        <div class="nav-tab active">Cek Nilai</div>
+        <div class="nav-tab">Histori</div>
+        <div class="nav-tab">Panduan</div>
+      </div>
+      <div class="screen-content">
+
+        <div class="section-label">Detail Properti & Dimensi</div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon blue"><i class="ti ti-map-pin"></i></div>
+            <div>
+              <div class="card-title">Lokasi & Area</div>
+              <div class="card-sub">Zona wilayah dan dimensi ukuran</div>
+            </div>
+          </div>
+          
+          <div class="range-field">
+            <label class="range-label">Provinsi</label>
+            <select id="provinsiSelect" class="range-input"></select>
+          </div>
+          <div class="range-field" style="padding-top:0;">
+            <label class="range-label">Kota / Kabupaten</label>
+            <select id="kotaSelect" class="range-input" disabled></select>
+          </div>
+          <div class="range-field" style="padding-top:0;">
+            <label class="range-label">Kecamatan</label>
+            <select id="kecamatanSelect" class="range-input" disabled></select>
+          </div>
+          <div class="range-field" style="padding-top:0;">
+            <label class="range-label">Kelurahan / Desa</label>
+            <select id="kelurahanSelect" class="range-input" disabled></select>
+          </div>
+
+          <div class="range-field" style="padding-top:4px;">
+            <label class="range-label">Kategori Peruntukan</label>
+            <select id="peruntukanSelect" class="range-input">
+              <option value="1" selected>Perumahan (Standard)</option>
+              <option value="1.3">Komersial / Ruko (+30% Valuasi)</option>
+              <option value="1.15">Industri / Gudang (+15% Valuasi)</option>
+            </select>
+          </div>
+          <div class="pair-row">
+            <div class="pair-col">
+              <label class="range-label">Luas Tanah (m²)</label>
+              <input type="number" id="luasTanah" class="range-input" value="100">
+            </div>
+            <div class="pair-col">
+              <label class="range-label">Luas Bangunan (m²)</label>
+              <input type="number" id="luasBangunan" class="range-input" value="80">
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label">Kategorisasi Bangunan</div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon amber"><i class="ti ti-building"></i></div>
+            <div>
+              <div class="card-title">Kualitas Konstruksi</div>
+              <div class="card-sub">Pilih grade untuk perhitungan sistem</div>
+            </div>
+          </div>
+          <div class="quality-row">
+            <div class="quality-chip" data-val="3000000">
+              <div class="qc-label">Sederhana</div>
+              <div class="qc-range">Rp 3 jt/m²</div>
+            </div>
+            <div class="quality-chip selected" data-val="5500000">
+              <div class="qc-label">Menengah</div>
+              <div class="qc-range">Rp 5.5 jt/m²</div>
+            </div>
+            <div class="quality-chip" data-val="9500000">
+              <div class="qc-label">Premium</div>
+              <div class="qc-range">Rp 9.5 jt/m²</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label">Taksasi Akhir RM</div>
+        <div class="card">
+          <div class="range-field">
+            <label class="range-label" style="color:#003f8a; font-weight:500;">Total Harga Keseluruhan Agunan (Tanah + Bangunan)</label>
+            <input type="text" id="inputTotal" class="range-input" placeholder="Contoh: Rp 1.500.000.000" style="font-size: 13px;">
+          </div>
+          <button id="btnHitung" class="cta-btn" style="margin: 0 14px 14px;">Validasi Keseluruhan Sistem</button>
+        </div>
+
+        <div class="section-label">Hasil Systemic Check (Total Valuasi)</div>
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="range-field">
+            <div class="range-label">Rentang Referensi Keseluruhan (T + B)</div>
+            <div class="range-row">
+              <div class="range-input-display" id="sistemBawah">Rp -</div>
+              <div class="range-sep">—</div>
+              <div class="range-input-display" id="sistemAtas">Rp -</div>
+            </div>
+          </div>
+          
+          <div class="tolerance-bar">
+            <div class="range-label" style="display:flex;justify-content:space-between;">
+              <span>Posisi Total Input RM</span>
+              <span id="inputDisplay" style="font-weight:500; color:#1a1a2e;">-</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill"></div>
+              <div class="bar-marker" id="barMarker" style="left:0%;"></div>
+            </div>
+            <div class="bar-labels">
+              <span>Bawah</span>
+              <span>Wajar</span>
+              <span>Batas Toleransi</span>
+            </div>
+          </div>
+          
+          <div id="alertBox" class="alert-box">
+            <i id="alertIcon" class="ti alert-icon"></i>
+            <div>
+              <div id="alertTitle" class="alert-title"></div>
+              <div id="alertMsg" class="alert-msg"></div>
+            </div>
+          </div>
+
+          <button id="btnPdwk" class="cta-btn secondary">Ajukan Overwrite Policy (Approval PDWK)</button>
+          <button id="btnSimpan" class="cta-btn primary-success"><i class="ti ti-device-floppy" style="margin-right:4px;"></i> Simpan & Lanjut ke Pengajuan</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // JSON Master Data Alamat Berjenjang
+  const wilayahData = {
+    "DKI Jakarta": {
+      "Jakarta Utara": {
+        "Kelapa Gading": {
+          "Kelapa Gading Barat": { batasBawah: 8500000, batasAtas: 14200000, toleransi: 20 },
+          "Kelapa Gading Timur": { batasBawah: 8000000, batasAtas: 13500000, toleransi: 20 },
+          "Pegangsaan Dua": { batasBawah: 7500000, batasAtas: 12500000, toleransi: 20 }
+        },
+        "Tanjung Priok": {
+          "Tanjung Priok": { batasBawah: 5500000, batasAtas: 9800000, toleransi: 15 },
+          "Kebon Bawang": { batasBawah: 5000000, batasAtas: 9000000, toleransi: 15 },
+          "Sungai Bambu": { batasBawah: 4500000, batasAtas: 8500000, toleransi: 15 }
+        }
+      }
+    }
+  };
+
+  function formatRupiahSingkat(angka) {
+    if (angka >= 1000000000) return "Rp " + (angka / 1000000000).toFixed(2) + " M";
+    if (angka >= 1000000) return "Rp " + (angka / 1000000).toFixed(0) + " Jt";
+    return "Rp " + angka.toLocaleString('id-ID');
+  }
+
+  // DOM Elements
+  const selProvinsi = document.getElementById('provinsiSelect');
+  const selKota = document.getElementById('kotaSelect');
+  const selKecamatan = document.getElementById('kecamatanSelect');
+  const selKelurahan = document.getElementById('kelurahanSelect');
+  
+  const selectPeruntukan = document.getElementById('peruntukanSelect');
+  const inputLuasTanah = document.getElementById('luasTanah');
+  const inputLuasBangunan = document.getElementById('luasBangunan');
+  const inputTotal = document.getElementById('inputTotal');
+  const btnHitung = document.getElementById('btnHitung');
+  const btnPdwk = document.getElementById('btnPdwk');
+  const btnSimpan = document.getElementById('btnSimpan');
+  
+  const chipsBangunan = document.querySelectorAll('.quality-chip');
+  let hargaBangunanSistem = 5500000;
+
+  // FORMATTER RUPIAH REAL-TIME UNTUK INPUT TOTAL
+  inputTotal.addEventListener('input', function(e) {
+    // Hilangkan karakter selain angka
+    let numberString = this.value.replace(/[^,\d]/g, '').toString();
+    
+    // Jika input kosong, kembalikan string kosong
+    if(numberString === "") {
+        this.value = "";
+        return;
+    }
+    
+    // Format angka ke format mata uang Indonesia (titik sebagai pemisah ribuan)
+    let formattedNumber = parseInt(numberString, 10).toLocaleString('id-ID');
+    
+    // Tambahkan "Rp " di depannya
+    this.value = 'Rp ' + formattedNumber;
+  });
+
+  // Inisialisasi Dropdown Wilayah
+  function initDropdowns() {
+    selProvinsi.innerHTML = '<option value="">Pilih Provinsi</option>';
+    for (let prov in wilayahData) {
+      selProvinsi.innerHTML += `<option value="${prov}">${prov}</option>`;
+    }
+    
+    selProvinsi.value = "DKI Jakarta";
+    populateKota();
+    selKota.value = "Jakarta Utara";
+    populateKecamatan();
+    selKecamatan.value = "Tanjung Priok";
+    populateKelurahan();
+    selKelurahan.value = "Tanjung Priok";
+    updateLabelReferensi();
+  }
+
+  function populateKota() {
+    selKota.innerHTML = '<option value="">Pilih Kota/Kabupaten</option>';
+    selKecamatan.innerHTML = '<option value="">Pilih Kecamatan</option>';
+    selKelurahan.innerHTML = '<option value="">Pilih Kelurahan/Desa</option>';
+    selKota.disabled = true; selKecamatan.disabled = true; selKelurahan.disabled = true;
+    
+    const prov = selProvinsi.value;
+    if (prov && wilayahData[prov]) {
+      for (let kota in wilayahData[prov]) {
+        selKota.innerHTML += `<option value="${kota}">${kota}</option>`;
+      }
+      selKota.disabled = false;
+    }
+    updateLabelReferensi();
+  }
+
+  function populateKecamatan() {
+    selKecamatan.innerHTML = '<option value="">Pilih Kecamatan</option>';
+    selKelurahan.innerHTML = '<option value="">Pilih Kelurahan/Desa</option>';
+    selKecamatan.disabled = true; selKelurahan.disabled = true;
+
+    const prov = selProvinsi.value;
+    const kota = selKota.value;
+    if (kota && wilayahData[prov][kota]) {
+      for (let kec in wilayahData[prov][kota]) {
+        selKecamatan.innerHTML += `<option value="${kec}">${kec}</option>`;
+      }
+      selKecamatan.disabled = false;
+    }
+    updateLabelReferensi();
+  }
+
+  function populateKelurahan() {
+    selKelurahan.innerHTML = '<option value="">Pilih Kelurahan/Desa</option>';
+    selKelurahan.disabled = true;
+
+    const prov = selProvinsi.value;
+    const kota = selKota.value;
+    const kec = selKecamatan.value;
+    if (kec && wilayahData[prov][kota][kec]) {
+      for (let kel in wilayahData[prov][kota][kec]) {
+        selKelurahan.innerHTML += `<option value="${kel}">${kel}</option>`;
+      }
+      selKelurahan.disabled = false;
+    }
+    updateLabelReferensi();
+  }
+
+  selProvinsi.addEventListener('change', populateKota);
+  selKota.addEventListener('change', populateKecamatan);
+  selKecamatan.addEventListener('change', populateKelurahan);
+  selKelurahan.addEventListener('change', updateLabelReferensi);
+
+  chipsBangunan.forEach(chip => {
+    chip.addEventListener('click', function() {
+      chipsBangunan.forEach(c => c.classList.remove('selected'));
+      this.classList.add('selected');
+      hargaBangunanSistem = parseInt(this.getAttribute('data-val'));
+      updateLabelReferensi();
+    });
+  });
+
+  function hitungReferensiSistem() {
+    const prov = selProvinsi.value;
+    const kota = selKota.value;
+    const kec = selKecamatan.value;
+    const kel = selKelurahan.value;
+    
+    let dataTanah = null;
+    if (prov && kota && kec && kel && wilayahData[prov][kota][kec][kel]) {
+      dataTanah = wilayahData[prov][kota][kec][kel];
+    }
+
+    if (!dataTanah) return null;
+
+    const pengaliPeruntukan = parseFloat(selectPeruntukan.value);
+    const luasTanah = parseFloat(inputLuasTanah.value) || 0;
+    const luasBangunan = parseFloat(inputLuasBangunan.value) || 0;
+    
+    const totalTanahBawah = (dataTanah.batasBawah * pengaliPeruntukan) * luasTanah;
+    const totalTanahAtas = (dataTanah.batasAtas * pengaliPeruntukan) * luasTanah;
+    const totalBangunan = hargaBangunanSistem * luasBangunan;
+
+    const totalSistemBawah = totalTanahBawah + totalBangunan;
+    const totalSistemAtas = totalTanahAtas + totalBangunan;
+    const totalMaxToleransi = totalSistemAtas + (totalSistemAtas * (dataTanah.toleransi / 100));
+
+    return { totalSistemBawah, totalSistemAtas, totalMaxToleransi, toleransiPersen: dataTanah.toleransi };
+  }
+
+  function updateLabelReferensi() {
+    const ref = hitungReferensiSistem();
+    
+    if (ref) {
+      document.getElementById('sistemBawah').innerText = formatRupiahSingkat(ref.totalSistemBawah);
+      document.getElementById('sistemAtas').innerText = formatRupiahSingkat(ref.totalSistemAtas);
+    } else {
+      document.getElementById('sistemBawah').innerText = "Rp -";
+      document.getElementById('sistemAtas').innerText = "Rp -";
+    }
+    
+    document.getElementById('alertBox').style.display = 'none';
+    
+    btnPdwk.style.display = 'none';
+    btnPdwk.className = 'cta-btn secondary';
+    btnPdwk.innerText = 'Ajukan Overwrite Policy (Approval PDWK)';
+    btnSimpan.style.display = 'none'; 
+    
+    document.getElementById('barMarker').style.left = '0%';
+    document.getElementById('inputDisplay').innerText = '-';
+  }
+
+  function jalankanAnalisis() {
+    // Ambil value dari input, hapus semua karakter selain angka untuk perhitungan murni
+    const rawValue = inputTotal.value.replace(/[^0-9]/g, '');
+    const nilaiTotalRM = parseInt(rawValue);
+    
+    const ref = hitungReferensiSistem();
+
+    if (!ref) {
+      alert("Harap lengkapi alamat lokasi (Provinsi hingga Kelurahan) terlebih dahulu.");
+      return;
+    }
+    
+    if (isNaN(nilaiTotalRM) || nilaiTotalRM <= 0) {
+      alert("Masukkan Total Harga Keseluruhan Agunan.");
+      return;
+    }
+
+    document.getElementById('inputDisplay').innerText = formatRupiahSingkat(nilaiTotalRM);
+
+    let markerPos = 0;
+    if (nilaiTotalRM <= ref.totalSistemBawah) {
+      markerPos = 15;
+    } else if (nilaiTotalRM <= ref.totalSistemAtas) {
+      markerPos = 15 + ((nilaiTotalRM - ref.totalSistemBawah) / (ref.totalSistemAtas - ref.totalSistemBawah) * 45); 
+    } else if (nilaiTotalRM <= ref.totalMaxToleransi) {
+      markerPos = 60 + ((nilaiTotalRM - ref.totalSistemAtas) / (ref.totalMaxToleransi - ref.totalSistemAtas) * 15);
+    } else {
+      markerPos = 85 + Math.min(((nilaiTotalRM - ref.totalMaxToleransi) / ref.totalMaxToleransi * 15), 12);
+    }
+    document.getElementById('barMarker').style.left = markerPos + '%';
+
+    const alertBox = document.getElementById('alertBox');
+    const alertIcon = document.getElementById('alertIcon');
+    const alertTitle = document.getElementById('alertTitle');
+    const alertMsg = document.getElementById('alertMsg');
+
+    alertBox.className = 'alert-box';
+    alertIcon.className = 'ti alert-icon';
+    
+    btnPdwk.style.display = 'none';
+    btnSimpan.style.display = 'none';
+
+    if (nilaiTotalRM > ref.totalMaxToleransi) {
+      alertBox.classList.add('danger');
+      alertIcon.classList.add('ti-alert-triangle');
+      alertIcon.style.color = '#b91c1c';
+      alertTitle.style.color = '#b91c1c';
+      alertTitle.innerText = 'Over-Appraisal Terdeteksi';
+      alertMsg.innerText = `Total taksasi melampaui batas toleransi (+${ref.toleransiPersen}%) dari valuasi sistem. Nilai wajar max sistem: ${formatRupiahSingkat(ref.totalMaxToleransi)}.`;
+      
+      btnPdwk.style.display = 'block'; 
+      
+    } else if (nilaiTotalRM >= ref.totalSistemBawah && nilaiTotalRM <= ref.totalMaxToleransi) {
+      alertBox.classList.add('success');
+      alertIcon.classList.add('ti-check');
+      alertIcon.style.color = '#15803d';
+      alertTitle.style.color = '#15803d';
+      alertTitle.innerText = 'Status Aman: Nilai Wajar';
+      alertMsg.innerText = 'Total appraisal agunan sesuai dengan perkalian matematis dimensi dan referensi sistem.';
+      
+      btnSimpan.style.display = 'block'; 
+      
+    } else {
+      alertBox.classList.add('warning');
+      alertIcon.classList.add('ti-info-circle');
+      alertIcon.style.color = '#92400e';
+      alertTitle.style.color = '#92400e';
+      alertTitle.innerText = 'Perhatian: Under-Appraisal';
+      alertMsg.innerText = 'Total taksasi jauh di bawah standar perkalian luas. Evaluasi kembali apakah input angka kurang nol.';
+      
+      btnSimpan.style.display = 'block'; 
+    }
+
+    alertBox.style.display = 'flex';
+  }
+
+  btnPdwk.addEventListener('click', function() {
+    this.classList.remove('secondary');
+    this.classList.add('pdwk-submitted');
+    this.innerHTML = '<i class="ti ti-check" style="margin-right:5px;"></i> Pengajuan Dikirim ke PDWK';
+    
+    const alertBox = document.getElementById('alertBox');
+    alertBox.className = 'alert-box warning';
+    document.getElementById('alertIcon').className = 'ti ti-clock alert-icon';
+    document.getElementById('alertIcon').style.color = '#92400e';
+    document.getElementById('alertTitle').style.color = '#92400e';
+    document.getElementById('alertTitle').innerText = 'Menunggu Persetujuan Pemutus';
+    document.getElementById('alertMsg').innerText = 'Status appraisal ditangguhkan. Pengajuan overwrite sedang direview. Lacak di menu Histori.';
+  });
+  
+  btnSimpan.addEventListener('click', function() {
+    alert("Data appraisal berhasil divalidasi dan disimpan. Anda akan diarahkan ke form pengajuan selanjutnya.");
+  });
+
+  selectPeruntukan.addEventListener('change', updateLabelReferensi);
+  inputLuasTanah.addEventListener('input', updateLabelReferensi);
+  inputLuasBangunan.addEventListener('input', updateLabelReferensi);
+  btnHitung.addEventListener('click', jalankanAnalisis);
+
+  initDropdowns();
+
+</script>
+</body>
+</html>
